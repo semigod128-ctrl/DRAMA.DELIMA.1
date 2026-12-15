@@ -65,4 +65,9 @@ test("dependency manifest and npm lockfile stay in sync with package.json", () =
     assert.ok(depName in rootLockDeps, `${depName} should be locked in package-lock.json`);
     assert.ok(docs.includes(`\`${depName}\``), `${depName} should be documented in DEPENDENCIES.md`);
   }
+  for (const [pkgPath, meta] of Object.entries(lock.packages || {})) {
+    if (!pkgPath || meta.inBundle || meta.link) continue;
+    assert.ok(meta.resolved, `${pkgPath} must have a resolved tarball URL in package-lock.json`);
+    assert.ok(meta.integrity, `${pkgPath} must have an integrity hash in package-lock.json`);
+  }
 });
