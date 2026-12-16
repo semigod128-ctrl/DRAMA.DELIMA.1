@@ -1,3 +1,4 @@
+import { getHttpsUpgradeUrl } from "./https.js";
 const VALID_TABS = ["discover", "feed", "watchlist"];
 function parseHashRoute(rawHash) {
   const cleaned = String(rawHash || "").replace(/^#\/?/, "").trim();
@@ -35,7 +36,8 @@ function buildHashRoute(tab, dramaId) {
 }
 function buildShareableDramaUrl(currentHref, dramaId) {
   const baseHref = currentHref.split("#")[0];
-  return `${baseHref}${buildHashRoute("discover", dramaId)}`;
+  const upgradedBase = getHttpsUpgradeUrl(baseHref) || baseHref;
+  return `${upgradedBase}${buildHashRoute("discover", dramaId)}`;
 }
 export {
   buildHashRoute,

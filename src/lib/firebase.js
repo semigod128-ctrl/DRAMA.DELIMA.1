@@ -23,7 +23,7 @@ import {
   serverTimestamp
 } from "firebase/firestore";
 import firebaseConfig from "../../firebase-applet-config.json";
-import { isSafeMediaUrl, recordDiagnostic } from "../utils/selfHealing.js";
+import { isSafeMediaUrl, recordDiagnostic, upgradeAllowlistedMediaUrl } from "../utils/selfHealing.js";
 const OperationType = Object.freeze({
   CREATE: 'create',
   UPDATE: 'update',
@@ -49,8 +49,9 @@ function sanitizeId(raw) {
 function safeImageUrl(raw) {
   const trimmed = String(raw || "").trim();
   if (!trimmed) return "";
-  if (isSafeMediaUrl(trimmed)) {
-    return trimmed.slice(0, 500);
+  const upgraded = upgradeAllowlistedMediaUrl(trimmed);
+  if (upgraded && isSafeMediaUrl(upgraded)) {
+    return upgraded.slice(0, 500);
   }
   return "";
 }

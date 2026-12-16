@@ -1,5 +1,5 @@
 import { normalizeSearchText } from "./catalog.js";
-import { isSafeMediaUrl, recordDiagnostic } from "./selfHealing.js";
+import { isSafeMediaUrl, recordDiagnostic, upgradeAllowlistedMediaUrl } from "./selfHealing.js";
 const WEB_ARCHIVE_CACHE_KEY = "dramadelima-web-cache-v1";
 const WEB_LIBRARY_STORAGE_KEY = "dramadelima-web-library-v1";
 const CACHE_TTL_MS = 1e3 * 60 * 60 * 6;
@@ -120,7 +120,8 @@ function normalizeTvMazeShow(show) {
   if (!region || !show.name) return null;
   const defaults = regionDefaults(region);
   const rawPoster = show.image?.medium || show.image?.original || "";
-  const posterUrl = isSafeMediaUrl(rawPoster) ? rawPoster : "";
+  const upgradedPoster = upgradeAllowlistedMediaUrl(rawPoster);
+  const posterUrl = upgradedPoster && isSafeMediaUrl(upgradedPoster) ? upgradedPoster : "";
   const yearMatch = (show.premiered || "").match(/^(\d{4})/);
   const year = yearMatch ? Number.parseInt(yearMatch[1], 10) : 2022;
   const network = show.network?.name || show.webChannel?.name || "International Broadcast";

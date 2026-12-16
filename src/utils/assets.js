@@ -2,8 +2,11 @@ function resolveAssetUrl(url, baseUrl = getRuntimeBaseUrl()) {
   if (!url) return "";
   const trimmed = url.trim();
   if (!trimmed) return "";
-  if (/^https?:\/\//i.test(trimmed)) {
+  if (/^https:\/\//i.test(trimmed)) {
     return trimmed;
+  }
+  if (/^http:\/\//i.test(trimmed)) {
+    return `https://${trimmed.slice("http://".length)}`;
   }
   const normalizedBase = normalizeBaseUrl(baseUrl);
   if (trimmed.startsWith("/src/assets/")) {

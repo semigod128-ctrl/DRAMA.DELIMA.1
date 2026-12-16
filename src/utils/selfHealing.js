@@ -1,4 +1,5 @@
 import { normalizeWatchlistEntry } from "./catalog.js";
+import { inspectTransportSecurity, upgradeUrlToHttps } from "./https.js";
 const MAX_DIAGNOSTIC_EVENTS = 40;
 const ALLOWED_EXTERNAL_IMAGE_HOSTS = /* @__PURE__ */ new Set([
   "static.tvmaze.com",
@@ -49,6 +50,15 @@ function isSafeMediaUrl(url) {
   } catch {
     return false;
   }
+}
+function upgradeAllowlistedMediaUrl(url) {
+  if (!url) return "";
+  const trimmed = String(url).trim();
+  if (!trimmed) return "";
+  if ((trimmed.startsWith("/src/assets/images/") || trimmed.startsWith("./src/assets/images/") || trimmed.startsWith("src/assets/images/")) && !trimmed.includes("..")) {
+    return trimmed;
+  }
+  return upgradeUrlToHttps(trimmed, { allowedHosts: ALLOWED_EXTERNAL_IMAGE_HOSTS });
 }
 function markPosterBroken(url) {
   if (!url || failedPosterUrls.has(url)) return;
@@ -193,6 +203,13 @@ async function runSecurityAndHealthScan(options) {
     status: unsafeUrls === 0 ? "pass" : "warn",
     detail: unsafeUrls === 0 ? "All web posters and artwork strictly use allowlisted HTTPS hosts or bundled local assets with no-referrer policy." : `Blocked ${unsafeUrls} non-allowlisted media URL(s).`
   });
+  const transportCheck = inspectTransportSecurity(options.location);
+  checks.push({
+    id: "transport-https",
+    area: "HTTPS Transport & Mixed-Content Guard",
+    status: transportCheck.status,
+    detail: transportCheck.detail
+  });
   const healResult = autoHealBrowserStorage(
     options.catalogById,
     options.watchlistKey,
@@ -257,5 +274,6 @@ export {
   recordDiagnostic,
   resetBrokenPosterRegistry,
   runSecurityAndHealthScan,
-  subscribeDiagnostics
+  subscribeDiagnostics,
+  upgradeAllowlistedMediaUrl
 };

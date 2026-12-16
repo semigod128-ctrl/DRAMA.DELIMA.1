@@ -62,3 +62,10 @@ npm run lint
 # Build static production bundle for GitHub Pages (outputs to ./dist)
 npm run build
 ```
+
+## HTTPS & Hosting Security
+
+- **Automatic HTTPS Redirect (Public Hosts)**: On non-loopback origins (`http://` outside `localhost`/`127.0.0.1`), `index.html` upgrades visitors to `https://` before application hydration.
+- **Mixed-Content Protection**: Allowlisted external artwork (`static.tvmaze.com`, `lh3.googleusercontent.com`), TVMaze REST endpoints (`https://api.tvmaze.com`), Google Fonts, and generated share URLs automatically enforce `https://`.
+- **GitHub Pages TLS**: Enable **Enforce HTTPS** under **Repository Settings → Pages** after deploying via `.github/workflows/deploy-pages.yml`.
+
