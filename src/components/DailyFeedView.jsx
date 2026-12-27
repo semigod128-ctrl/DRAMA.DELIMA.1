@@ -58,46 +58,46 @@ function DailyFeedView({
   }
         <div
     data-testid="feed-countdown-strip"
-    className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"
+    className="mt-5 grid grid-cols-2 gap-3 sm:gap-4"
   >
-          <div className="rounded-md border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#181A1E] p-4 sm:p-5">
-            <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
-              <Clock className="h-3.5 w-3.5 text-[#7C5620] dark:text-[#D4A96A]" aria-hidden="true" />
-              <span className="font-mono uppercase tracking-[0.12em]">
-                Next Daily Pick Rotation
+          <div className="rounded-xl sm:rounded-md border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#181A1E] p-3.5 sm:p-5">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-stone-500 dark:text-stone-400">
+              <Clock className="h-3.5 w-3.5 shrink-0 text-[#7C5620] dark:text-[#D4A96A]" aria-hidden="true" />
+              <span className="font-mono uppercase tracking-[0.08em] sm:tracking-[0.12em] truncate">
+                Daily Pick
               </span>
             </div>
             <p
     data-testid="daily-pick-countdown"
-    className="mt-2 font-mono text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight text-stone-950 dark:text-stone-100"
+    className="mt-1.5 sm:mt-2 font-mono text-lg sm:text-3xl font-semibold tabular-nums tracking-tight text-stone-950 dark:text-stone-100"
   >
               {dailyPickCountdown.formatted}
             </p>
-            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-              Rotates automatically at local midnight with a fresh regional selection.
+            <p className="mt-1 text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 line-clamp-2 sm:line-clamp-none">
+              Rotates at local midnight.
             </p>
           </div>
 
-          {nextUpcoming && <div className="rounded-md border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#181A1E] p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400">
-                <span className="inline-flex items-center gap-2">
+          {nextUpcoming && <div className="rounded-xl sm:rounded-md border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#181A1E] p-3.5 sm:p-5">
+              <div className="flex items-center justify-between gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-stone-500 dark:text-stone-400">
+                <span className="inline-flex items-center gap-1.5 sm:gap-2 min-w-0">
                   <CalendarClock
-    className="h-3.5 w-3.5 text-[#1D3A72] dark:text-[#8AB0F4]"
+    className="h-3.5 w-3.5 shrink-0 text-[#1D3A72] dark:text-[#8AB0F4]"
     aria-hidden="true"
   />
-                  <span className="font-mono uppercase tracking-[0.12em]">
-                    Next Scheduled Broadcast
+                  <span className="font-mono uppercase tracking-[0.08em] sm:tracking-[0.12em] truncate">
+                    Next Airing
                   </span>
                 </span>
-                <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">
+                <span className="hidden sm:inline font-mono text-[11px] text-stone-500 dark:text-stone-400">
                   {nextUpcoming.drama.broadcastSlot.tzLabel}
                 </span>
               </div>
 
-              <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
+              <div className="mt-1.5 sm:mt-2 flex flex-wrap items-baseline justify-between gap-1 sm:gap-2">
                 <p
     data-testid="next-broadcast-countdown"
-    className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight text-[#1D3A72] dark:text-[#8AB0F4]"
+    className="font-mono text-lg sm:text-3xl font-semibold tabular-nums tracking-tight text-[#1D3A72] dark:text-[#8AB0F4]"
   >
                   {nextUpcoming.countdown.formatted}
                 </p>
@@ -309,7 +309,7 @@ function DailyFeedView({
                 <button
       type="button"
       onClick={() => onOpenDetail(drama)}
-      className="min-h-[40px] sm:min-h-0 inline-flex items-center text-xs font-medium text-[#1D3A72] dark:text-[#8AB0F4] hover:underline whitespace-nowrap"
+      className="min-h-[44px] sm:min-h-0 inline-flex items-center text-xs font-medium text-[#1D3A72] dark:text-[#8AB0F4] hover:underline whitespace-nowrap"
     >
                   Read review
                 </button>
@@ -317,7 +317,7 @@ function DailyFeedView({
       type="button"
       aria-pressed={isSaved}
       onClick={() => onToggleWatchlist(drama)}
-      className="min-h-[40px] sm:min-h-0 inline-flex items-center text-xs font-medium text-stone-600 dark:text-stone-400 hover:text-stone-950 dark:hover:text-stone-100 whitespace-nowrap"
+      className="min-h-[44px] sm:min-h-0 inline-flex items-center text-xs font-medium text-stone-600 dark:text-stone-400 hover:text-stone-950 dark:hover:text-stone-100 whitespace-nowrap"
     >
                   {isSaved ? "Saved in watchlist" : "Save"}
                 </button>

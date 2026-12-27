@@ -20,6 +20,7 @@ import {
 } from "./utils/selfHealing";
 import {
   DEFAULT_GRID_PREFERENCES,
+  GRID_PREFS_STORAGE_KEY,
   loadGridPreferences,
   saveGridPreferences
 } from "./utils/gridPreferences";
@@ -156,7 +157,8 @@ function App() {
       initialMap,
       WATCHLIST_STORAGE_KEY,
       THEME_STORAGE_KEY,
-      WEB_ARCHIVE_CACHE_KEY
+      WEB_ARCHIVE_CACHE_KEY,
+      GRID_PREFS_STORAGE_KEY
     );
     if (heal.repairedCount > 0 && heal.healedWatchlist.length > 0) {
       return heal.healedWatchlist;
@@ -520,18 +522,22 @@ function App() {
     [user]
   );
   const handleRunMaintenanceScan = useCallback(async () => {
-    const { report, healedWatchlist } = await runSecurityAndHealthScan({
+    const { report, healedWatchlist, healedGridPrefs } = await runSecurityAndHealthScan({
       dramas: allDramas,
       catalogById: dramasById,
       watchlistKey: WATCHLIST_STORAGE_KEY,
       themeKey: THEME_STORAGE_KEY,
       webCacheKey: WEB_ARCHIVE_CACHE_KEY,
+      gridPrefsKey: GRID_PREFS_STORAGE_KEY,
       isFirebaseReady: isFirebaseReady(),
       isSignedIn: Boolean(user),
       checkFirestore: checkFirestoreHealth
     });
     if (healedWatchlist && !user) {
       setWatchlist(healedWatchlist);
+    }
+    if (healedGridPrefs) {
+      setGridPrefs(healedGridPrefs);
     }
     return report;
   }, [allDramas, dramasById, user]);
@@ -540,13 +546,27 @@ function App() {
       dramasById,
       WATCHLIST_STORAGE_KEY,
       THEME_STORAGE_KEY,
-      WEB_ARCHIVE_CACHE_KEY
+      WEB_ARCHIVE_CACHE_KEY,
+      GRID_PREFS_STORAGE_KEY
     );
     if (res.repairedCount > 0 && !user) {
       setWatchlist(res.healedWatchlist);
     }
+    if (res.healedGridPrefs) {
+      setGridPrefs(res.healedGridPrefs);
+    }
     return { repairedCount: res.repairedCount, notes: res.notes };
   }, [dramasById, user]);
+  const getDebugContext = useCallback(() => ({
+    activeTab,
+    totalDramas: allDramas.length,
+    curatedDramas: DRAMAS.length,
+    webLibraryDramas: webDramas.length,
+    watchlistCount: watchlist.length,
+    theme,
+    signedIn: Boolean(user),
+    gridLayout: gridPrefs.layout
+  }), [activeTab, allDramas.length, webDramas.length, watchlist.length, theme, user, gridPrefs.layout]);
   const handleResetCaches = useCallback(() => {
     const clearedPosters = resetBrokenPosterRegistry();
     try {
@@ -680,7 +700,7 @@ function App() {
     );
   }, [handleUpdateWatchlistEntry, showToast]);
   const showCompareTray = comparedDramas.length > 0 && activeTab !== "watchlist" && !selectedDrama && !compareDialogOpen && !commandPaletteOpen;
-  return <div className={`min-h-screen flex flex-col bg-[#F9F8F4] text-[#181715] dark:bg-[#111214] dark:text-[#EAE8E3] ${showCompareTray ? "pb-28 sm:pb-24" : "pb-14 sm:pb-0"}`}>
+  return <div className={`min-h-screen flex flex-col bg-[#F9F8F4] text-[#181715] dark:bg-[#111214] dark:text-[#EAE8E3] ${showCompareTray ? "pb-20 sm:pb-24" : ""}`}>
       <a
     href="#main-content"
     className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-md focus:bg-[#1D3A72] focus:text-white focus:text-sm"
@@ -698,6 +718,7 @@ function App() {
     authBusy={authBusy}
     onSignIn={handleSignIn}
     onSignOut={handleSignOut}
+    onOpenCommandPalette={() => setCommandPaletteOpen(true)}
   />
 
       <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 lg:px-8">
@@ -824,7 +845,9 @@ function App() {
       <MobileBottomNav
     activeTab={activeTab}
     watchlistCount={watchlist.length}
+    searchOpen={commandPaletteOpen}
     onSelectTab={handleSelectTab}
+    onOpenSearch={() => setCommandPaletteOpen(true)}
   />
 
       <OfflineIndicator />
@@ -902,6 +925,7 @@ function App() {
     onRunScan={handleRunMaintenanceScan}
     onAutoHeal={handleManualAutoHeal}
     onResetCaches={handleResetCaches}
+    getDebugContext={getDebugContext}
   />
 
       {toast && <div

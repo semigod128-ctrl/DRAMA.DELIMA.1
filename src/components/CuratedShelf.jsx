@@ -51,7 +51,7 @@ export function CuratedShelf({
             </span>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="mt-3.5 sm:mt-4 flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 -mx-4 px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-3.5 sm:overflow-visible">
             {continueWatching.map((entry) => {
               const drama = dramasById.get(entry.dramaId);
               const pct =
@@ -61,14 +61,14 @@ export function CuratedShelf({
               return (
                 <article
                   key={entry.dramaId}
-                  className="flex items-center gap-3 rounded-md border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#181A1E] p-3"
+                  className="flex w-[80vw] max-w-[300px] shrink-0 snap-start sm:w-auto sm:max-w-none items-center gap-3 rounded-xl sm:rounded-md border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#181A1E] p-3"
                 >
                   {drama && (
                     <button
                       type="button"
                       onClick={() => onOpenDetail(drama)}
                       aria-label={`Open ${entry.title}`}
-                      className="w-12 shrink-0 overflow-hidden rounded border border-stone-200 dark:border-stone-800"
+                      className="w-12 shrink-0 overflow-hidden rounded-lg sm:rounded border border-stone-200 dark:border-stone-800"
                     >
                       <DramaArtwork drama={drama} aspectClass="aspect-[2/3]" compact />
                     </button>
@@ -90,7 +90,7 @@ export function CuratedShelf({
                     <p className="mt-0.5 font-mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
                       Ep {entry.episodesWatched}/{entry.episodes} · {pct}%
                     </p>
-                    <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
                       <div
                         className="h-full bg-[#1D3A72] dark:bg-[#8AB0F4] transition-all duration-200"
                         style={{ width: `${pct}%` }}
@@ -101,7 +101,7 @@ export function CuratedShelf({
                     type="button"
                     aria-label={`Log next episode for ${entry.title}`}
                     onClick={() => onQuickIncrementEpisode(entry)}
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#1D3A72]/40 dark:border-[#8AB0F4]/40 text-[#1D3A72] dark:text-[#8AB0F4] hover:bg-[#1D3A72] hover:text-white dark:hover:bg-[#8AB0F4] dark:hover:text-[#0E131D] transition-colors"
+                    className="inline-flex h-11 w-11 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl sm:rounded-md border border-[#1D3A72]/40 dark:border-[#8AB0F4]/40 text-[#1D3A72] dark:text-[#8AB0F4] hover:bg-[#1D3A72] hover:text-white dark:hover:bg-[#8AB0F4] dark:hover:text-[#0E131D] transition-colors active:scale-95"
                     title="+1 episode"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
@@ -124,19 +124,22 @@ export function CuratedShelf({
               Guided Viewing Lists
             </h2>
           </div>
-          <p className="text-xs text-stone-500 dark:text-stone-400">
+          <p className="text-xs text-stone-500 dark:text-stone-400 hidden sm:block">
             Select any list to apply matching filters instantly.
           </p>
         </div>
+        <p className="sm:hidden mt-2 text-[11px] font-mono text-stone-500 dark:text-stone-400">
+          Swipe {collections.length} curated lists →
+        </p>
 
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div className="mt-2.5 sm:mt-4 flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 -mx-4 px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 sm:overflow-visible">
           {collections.map((col) => (
             <button
               key={col.id}
               type="button"
               data-testid={`collection-card-${col.id}`}
               onClick={() => onSelectCollection(col)}
-              className="group flex flex-col text-left rounded-md border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#181A1E] p-4 hover:border-[#1D3A72] dark:hover:border-[#8AB0F4] transition-colors"
+              className="group flex w-[76vw] max-w-[280px] shrink-0 snap-start sm:w-auto sm:max-w-none flex-col text-left rounded-2xl sm:rounded-md border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#181A1E] p-4 hover:border-[#1D3A72] dark:hover:border-[#8AB0F4] transition-colors active:scale-[0.99]"
             >
               <div className="flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[#7C5620] dark:text-[#D4A96A]">
                 <span>{col.kicker}</span>
@@ -203,7 +206,7 @@ export function CuratedShelf({
                 aria-pressed={selected}
                 data-testid={`era-chapter-${era.id}`}
                 onClick={() => onSelectEra(selected ? "All" : era.id)}
-                className={`text-left rounded-md border p-3.5 transition-colors ${
+                className={`min-h-[44px] text-left rounded-xl sm:rounded-md border p-3.5 transition-colors active:scale-[0.98] ${
                   selected
                     ? "border-[#1D3A72] bg-[#1D3A72]/5 dark:border-[#8AB0F4] dark:bg-[#8AB0F4]/10"
                     : "border-stone-200 dark:border-stone-800 bg-white dark:bg-[#181A1E] hover:border-stone-300 dark:hover:border-stone-700"

@@ -65,7 +65,25 @@ function CatalogSection({
   const [webStatus, setWebStatus] = useState("");
   const [webError, setWebError] = useState("");
   const [showMobileQuickBar, setShowMobileQuickBar] = useState(false);
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const filterSentinelRef = useRef(null);
+
+  useEffect(() => {
+    if (!filterSheetOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setFilterSheetOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [filterSheetOpen]);
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
@@ -177,7 +195,7 @@ function CatalogSection({
     data-testid="sync-web-archive-btn"
     onClick={handleSyncWebArchiveBatch}
     disabled={syncBusy || !hasMoreArchiveBatches}
-    className="inline-flex min-h-[44px] sm:min-h-[38px] items-center justify-center gap-2 rounded-md border border-[#1D3A72] dark:border-[#8AB0F4] bg-[#1D3A72]/5 dark:bg-[#8AB0F4]/10 px-3.5 py-2 text-xs font-medium text-[#1D3A72] dark:text-[#8AB0F4] hover:bg-[#1D3A72] hover:text-white dark:hover:bg-[#8AB0F4] dark:hover:text-[#0E131D] transition-colors disabled:opacity-50"
+    className="hidden sm:inline-flex min-h-[38px] items-center justify-center gap-2 rounded-md border border-[#1D3A72] dark:border-[#8AB0F4] bg-[#1D3A72]/5 dark:bg-[#8AB0F4]/10 px-3.5 py-2 text-xs font-medium text-[#1D3A72] dark:text-[#8AB0F4] hover:bg-[#1D3A72] hover:text-white dark:hover:bg-[#8AB0F4] dark:hover:text-[#0E131D] transition-colors disabled:opacity-50"
   >
           {syncBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <DownloadCloud className="h-3.5 w-3.5" aria-hidden="true" />}
           <span>
@@ -272,9 +290,31 @@ function CatalogSection({
 
             <button
     type="button"
+    data-testid="mobile-open-filter-sheet-btn"
+    onClick={() => setFilterSheetOpen(true)}
+    aria-label="Open filters"
+    className={`sm:hidden inline-flex h-11 items-center justify-center gap-1.5 px-3 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 ${activeFilterCount > 0 ? "border-[#1D3A72] bg-[#1D3A72]/10 text-[#1D3A72] dark:border-[#8AB0F4] dark:bg-[#8AB0F4]/15 dark:text-[#8AB0F4]" : "border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] text-stone-800 dark:text-stone-200"}`}
+  >
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+              <span>Filters</span>
+              {activeFilterCount > 0 && <span className="font-mono text-[11px] tabular-nums">({activeFilterCount})</span>}
+            </button>
+
+            {onPickRandom && <button
+    type="button"
+    disabled={dramas.length === 0}
+    onClick={onPickRandom}
+    aria-label="Pick a random drama matching active filters"
+    className="sm:hidden inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#7C5620]/50 dark:border-[#D4A96A]/50 bg-[#7C5620]/10 dark:bg-[#D4A96A]/15 text-[#7C5620] dark:text-[#D4A96A] disabled:opacity-45 shrink-0"
+  >
+                <Shuffle className="h-4 w-4" aria-hidden="true" />
+              </button>}
+
+            <button
+    type="button"
     onClick={handleWebSearch}
     disabled={webBusy}
-    className="inline-flex h-11 sm:h-10 items-center justify-center gap-1.5 px-3.5 text-xs font-medium rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] text-stone-800 dark:text-stone-200 hover:border-[#1D3A72] hover:text-[#1D3A72] dark:hover:border-[#8AB0F4] dark:hover:text-[#8AB0F4] transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+    className="hidden sm:inline-flex h-10 items-center justify-center gap-1.5 px-3.5 text-xs font-medium rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] text-stone-800 dark:text-stone-200 hover:border-[#1D3A72] hover:text-[#1D3A72] dark:hover:border-[#8AB0F4] dark:hover:text-[#8AB0F4] transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
   >
               {webBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Globe className="h-3.5 w-3.5" aria-hidden="true" />}
               <span>{webBusy ? "Searching..." : "Search Web"}</span>
@@ -282,7 +322,7 @@ function CatalogSection({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 lg:contents gap-3">
+        <div className="hidden sm:grid sm:grid-cols-3 lg:contents gap-3">
           <div className="lg:col-span-2">
             <label
     htmlFor="era-select"
@@ -355,7 +395,7 @@ function CatalogSection({
     /* Genre Filter Bar — swipeable on phone, wrapped on desktop */
   }
       <div
-    className="mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+    className="hidden sm:flex mt-4 items-center gap-2 flex-wrap"
     role="group"
     aria-label="Filter by genre"
   >
@@ -503,16 +543,9 @@ function CatalogSection({
 
           <button
             type="button"
-            onClick={() => {
-              const target =
-                document.getElementById("catalog-search") ||
-                document.getElementById("catalog");
-              if (target) {
-                target.scrollIntoView({ behavior: "smooth", block: "center" });
-              }
-            }}
-            aria-label="Jump to catalog filters"
-            className={`inline-flex h-9 items-center gap-1 rounded-md border px-2.5 text-xs font-medium whitespace-nowrap shrink-0 ${
+            onClick={() => setFilterSheetOpen(true)}
+            aria-label="Open catalog filters"
+            className={`inline-flex h-9 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap shrink-0 ${
               activeFilterCount > 0
                 ? "border-[#1D3A72] bg-[#1D3A72]/10 text-[#1D3A72] dark:border-[#8AB0F4] dark:bg-[#8AB0F4]/15 dark:text-[#8AB0F4]"
                 : "border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] text-stone-700 dark:text-stone-200"
@@ -625,6 +658,197 @@ function CatalogSection({
               </button>}
           </div>
         </div>}
+
+      {/* Mobile Filter Bottom Sheet */}
+      {filterSheetOpen && (
+        <div
+          className="sm:hidden fixed inset-0 z-[60] flex items-end bg-black/55 backdrop-blur-[2px]"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setFilterSheetOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter and sort archive"
+            data-testid="mobile-filter-sheet"
+            className="w-full max-h-[86vh] flex flex-col overflow-hidden rounded-t-3xl border-t border-stone-200 dark:border-stone-800 bg-[#F9F8F4] dark:bg-[#141619] text-stone-900 dark:text-stone-100 shadow-2xl"
+          >
+            <div className="flex justify-center pt-2.5 pb-1 shrink-0">
+              <span className="h-1 w-10 rounded-full bg-stone-300 dark:bg-stone-700" aria-hidden="true" />
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-b border-stone-200 dark:border-stone-800 px-5 py-3 shrink-0">
+              <div>
+                <h3 className="font-serif text-lg font-semibold text-stone-950 dark:text-stone-100">
+                  Filter &amp; Sort
+                </h3>
+                <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                  {dramas.length} matching {dramas.length === 1 ? "drama" : "dramas"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFilterSheetOpen(false)}
+                aria-label="Close filters"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+              {filters.country !== "All" && (
+                <button
+                  type="button"
+                  onClick={() => onUpdateFilters({ country: "All" })}
+                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl border border-[#7C5620] bg-[#7C5620]/10 px-3 py-1.5 text-xs font-medium text-[#7C5620] dark:border-[#D4A96A] dark:bg-[#D4A96A]/15 dark:text-[#D4A96A]"
+                >
+                  <span>Clear country: {filters.country}</span>
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+
+              <div className="space-y-3">
+                <div>
+                  <label
+                    htmlFor="mobile-era-select"
+                    className="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5"
+                  >
+                    Release era
+                  </label>
+                  <select
+                    id="mobile-era-select"
+                    value={activeEra}
+                    onChange={(e) => onUpdateFilters({ era: e.target.value })}
+                    className="w-full h-11 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] px-3 text-sm text-stone-900 dark:text-stone-100"
+                  >
+                    {ERA_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="mobile-dub-select"
+                    className="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5"
+                  >
+                    Audio &amp; dubbing
+                  </label>
+                  <select
+                    id="mobile-dub-select"
+                    value={filters.dub}
+                    onChange={(e) => onUpdateFilters({ dub: e.target.value })}
+                    className="w-full h-11 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] px-3 text-sm text-stone-900 dark:text-stone-100"
+                  >
+                    {DUB_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="mobile-sort-select"
+                    className="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5"
+                  >
+                    Sort by
+                  </label>
+                  <select
+                    id="mobile-sort-select"
+                    value={filters.sort}
+                    onChange={(e) => onUpdateFilters({ sort: e.target.value })}
+                    className="w-full h-11 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] px-3 text-sm text-stone-900 dark:text-stone-100"
+                  >
+                    {SORT_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-medium text-stone-600 dark:text-stone-400 mb-2">
+                  Genre
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {["All", ...genres].map((genre) => {
+                    const active = filters.genre === genre;
+                    return (
+                      <button
+                        key={genre}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => onUpdateFilters({ genre })}
+                        className={`min-h-[40px] px-3 py-1.5 text-xs font-medium rounded-xl border transition-colors ${
+                          active
+                            ? "border-[#1D3A72] bg-[#1D3A72] text-white dark:border-[#8AB0F4] dark:bg-[#8AB0F4] dark:text-[#0E131D]"
+                            : "border-stone-200 dark:border-stone-700 bg-white dark:bg-[#181A1E] text-stone-700 dark:text-stone-300"
+                        }`}
+                      >
+                        {genre === "All" ? "All Genres" : genre}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="border-t border-stone-200 dark:border-stone-800 pt-4 grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterSheetOpen(false);
+                    handleWebSearch();
+                  }}
+                  disabled={webBusy}
+                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] px-3 text-xs font-medium text-stone-800 dark:text-stone-200 disabled:opacity-60"
+                >
+                  {webBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Globe className="h-3.5 w-3.5" aria-hidden="true" />}
+                  <span>Search Web</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterSheetOpen(false);
+                    handleSyncWebArchiveBatch();
+                  }}
+                  disabled={syncBusy || !hasMoreArchiveBatches}
+                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#1D3A72] dark:border-[#8AB0F4] bg-[#1D3A72]/5 dark:bg-[#8AB0F4]/10 px-3 text-xs font-medium text-[#1D3A72] dark:text-[#8AB0F4] disabled:opacity-50"
+                >
+                  {syncBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <DownloadCloud className="h-3.5 w-3.5" aria-hidden="true" />}
+                  <span>{hasMoreArchiveBatches ? "Load More" : "All Synced"}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="border-t border-stone-200 dark:border-stone-800 bg-[#F9F8F4] dark:bg-[#141619] px-5 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] flex items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={onResetFilters}
+                disabled={!hasActiveFilter}
+                className="min-h-[44px] px-4 rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-medium text-stone-700 dark:text-stone-200 disabled:opacity-40"
+              >
+                Reset all
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilterSheetOpen(false)}
+                className="min-h-[44px] flex-1 rounded-xl bg-[#1D3A72] dark:bg-[#8AB0F4] px-4 text-sm font-medium text-white dark:text-[#0E131D]"
+              >
+                Show {dramas.length} {dramas.length === 1 ? "drama" : "dramas"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>;
 }
 export {

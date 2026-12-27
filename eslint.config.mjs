@@ -34,6 +34,9 @@ export default [
         FileReader: 'readonly',
         IntersectionObserver: 'readonly',
         CustomEvent: 'readonly',
+        caches: 'readonly',
+        location: 'readonly',
+        performance: 'readonly',
       },
     },
     rules: {

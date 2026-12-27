@@ -1,7 +1,8 @@
-import { Moon, Sun } from "lucide-react";
+import { Moon, Search, Sun } from "lucide-react";
 function Header({
   activeTab,
   onSelectTab,
+  onOpenCommandPalette,
   watchlistCount,
   theme,
   onToggleTheme,
@@ -17,7 +18,7 @@ function Header({
   ];
   const firstName = user?.displayName ? user.displayName.split(/\s+/)[0] : "";
   return <header className="sticky top-0 z-40 border-b border-stone-200 dark:border-stone-800 bg-[#F9F8F4]/95 dark:bg-[#111214]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-[52px] sm:h-16 max-w-6xl items-center justify-between gap-3 sm:gap-8 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[52px] sm:h-16 max-w-6xl items-center justify-between gap-2 sm:gap-8 px-3.5 sm:px-6 lg:px-8">
         {
     /* Zone 1: Editorial Wordmark */
   }
@@ -27,7 +28,7 @@ function Header({
       e.preventDefault();
       onSelectTab("discover");
     }}
-    className="flex items-center font-serif text-lg sm:text-xl font-bold tracking-tight text-stone-950 dark:text-stone-100 whitespace-nowrap shrink-0"
+    className="flex items-center font-serif text-[17px] sm:text-xl font-bold tracking-tight text-stone-950 dark:text-stone-100 whitespace-nowrap shrink-0"
   >
           DRAMA.DELIMA
         </a>
@@ -61,16 +62,27 @@ function Header({
         </nav>
 
         {
-    /* Zone 3: Theme Toggle + Google Account Action */
+    /* Zone 3: Quick Search (mobile), Theme Toggle + Google Account Action */
   }
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {onOpenCommandPalette && <button
+    type="button"
+    data-testid="mobile-header-search-btn"
+    onClick={onOpenCommandPalette}
+    aria-label="Search dramas, cast, or moods"
+    title="Search archive"
+    className="sm:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors active:scale-95"
+  >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>}
+
           <button
     type="button"
     data-testid="header-theme-toggle"
     onClick={onToggleTheme}
     aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
     title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-    className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-md border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors active:scale-95"
+    className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl sm:rounded-md border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors active:scale-95"
   >
             {theme === "dark" ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
           </button>
@@ -94,7 +106,7 @@ function Header({
     type="button"
     onClick={onSignOut}
     disabled={authBusy}
-    className="h-9 px-3 text-xs sm:text-sm font-medium text-stone-800 dark:text-stone-200 border border-stone-300 dark:border-stone-700 rounded-md hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors duration-150 whitespace-nowrap shrink-0 disabled:opacity-60"
+    className="h-10 sm:h-9 px-2.5 sm:px-3 text-xs sm:text-sm font-medium text-stone-800 dark:text-stone-200 border border-stone-300 dark:border-stone-700 rounded-xl sm:rounded-md hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors duration-150 whitespace-nowrap shrink-0 disabled:opacity-60"
   >
                 Sign out
               </button>
@@ -103,7 +115,7 @@ function Header({
     data-testid="google-signin-btn"
     onClick={onSignIn}
     disabled={authBusy}
-    className="inline-flex h-10 sm:h-9 items-center gap-1.5 px-3.5 text-xs sm:text-sm font-medium text-white bg-[#1D3A72] hover:bg-[#162D59] dark:bg-[#8AB0F4] dark:text-[#0E131D] dark:hover:bg-[#A3C2F7] rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 disabled:opacity-60 active:scale-[0.98]"
+    className="inline-flex h-10 sm:h-9 items-center gap-1.5 px-2.5 sm:px-3.5 text-xs sm:text-sm font-medium text-white bg-[#1D3A72] hover:bg-[#162D59] dark:bg-[#8AB0F4] dark:text-[#0E131D] dark:hover:bg-[#A3C2F7] rounded-xl sm:rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 disabled:opacity-60 active:scale-[0.98]"
   >
               <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                 <path

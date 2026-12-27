@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -34,6 +36,23 @@ function RatingDistributionChart({
   onSelectRange,
   theme
 }) {
+  const [mobileChartOpen, setMobileChartOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(min-width: 640px)").matches
+      : true
+  );
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mq = window.matchMedia("(min-width: 640px)");
+    const onChange = (event) => setIsDesktop(event.matches);
+    setIsDesktop(mq.matches);
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    }
+    return undefined;
+  }, []);
   const { buckets, meanRating, highestRating, totalShows, userRatedTotal } = buildRatingDistribution(dramas, watchlist);
   const isDark = theme === "dark";
   const gridColor = isDark ? "#27292E" : "#E7E4DC";
@@ -49,18 +68,33 @@ function RatingDistributionChart({
     data-testid="rating-histogram"
     className="mt-6 rounded-md border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#181A1E] p-4 sm:p-6"
   >
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
+        <div className="flex-1 min-w-[180px]">
           <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#7C5620] dark:text-[#D4A96A]">
             Ratings Breakdown
           </p>
           <h3 className="mt-1 font-serif text-lg sm:text-xl font-semibold text-stone-950 dark:text-stone-100">
             Featured Show Rating Distribution
           </h3>
-          <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+          <p className="hidden sm:block mt-0.5 text-xs text-stone-500 dark:text-stone-400">
             Click any rating tier below to filter the catalog by audience score.
           </p>
         </div>
+
+        <button
+          type="button"
+          data-testid="mobile-chart-toggle-btn"
+          aria-expanded={mobileChartOpen}
+          onClick={() => setMobileChartOpen((prev) => !prev)}
+          className="sm:hidden inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-stone-300 dark:border-stone-700 bg-[#F9F8F4] dark:bg-[#111214] px-3 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 whitespace-nowrap shrink-0"
+        >
+          <span>{mobileChartOpen ? "Hide chart" : "Show chart"}</span>
+          {mobileChartOpen ? (
+            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+        </button>
 
         {
     /* Quiet Tabular Summary Figures */
@@ -93,6 +127,7 @@ function RatingDistributionChart({
         </dl>
       </div>
 
+      {(isDesktop || mobileChartOpen) && <div className="block">
       {
     /* Interactive Recharts Histogram */
   }
@@ -166,6 +201,7 @@ function RatingDistributionChart({
             </button>;
   })}
       </div>
+      </div>}
     </div>;
 }
 export {

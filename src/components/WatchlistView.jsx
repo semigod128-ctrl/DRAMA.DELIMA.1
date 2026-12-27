@@ -160,8 +160,8 @@ function WatchlistRow({
         </span>
       </div>
 
-      <form onSubmit={handleSave} className="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
-        <div className="sm:col-span-3">
+      <form onSubmit={handleSave} className="mt-4 grid grid-cols-2 sm:grid-cols-12 gap-3 sm:gap-4 items-end">
+        <div className="col-span-2 sm:col-span-3">
           <label
             htmlFor={`status-${entry.dramaId}`}
             className="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1"
@@ -172,7 +172,7 @@ function WatchlistRow({
             id={`status-${entry.dramaId}`}
             value={watchStatus}
             onChange={(e) => setWatchStatus(e.target.value)}
-            className="w-full h-10 sm:h-9 rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F4] dark:bg-[#111214] px-2.5 text-sm text-stone-900 dark:text-stone-100"
+            className="w-full h-11 sm:h-9 rounded-xl sm:rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F4] dark:bg-[#111214] px-2.5 text-sm text-stone-900 dark:text-stone-100"
           >
             <option value="plan">Plan to watch</option>
             <option value="watching">Watching</option>
@@ -181,7 +181,7 @@ function WatchlistRow({
           </select>
         </div>
 
-        <div className="sm:col-span-3">
+        <div className="col-span-1 sm:col-span-3">
           <label
             htmlFor={`eps-${entry.dramaId}`}
             className="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1"
@@ -195,11 +195,11 @@ function WatchlistRow({
             max={entry.episodes}
             value={episodesWatched}
             onChange={(e) => setEpisodesWatched(Number(e.target.value) || 0)}
-            className="w-full h-10 sm:h-9 rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F4] dark:bg-[#111214] px-2.5 font-mono text-sm tabular-nums text-stone-900 dark:text-stone-100"
+            className="w-full h-11 sm:h-9 rounded-xl sm:rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F4] dark:bg-[#111214] px-2.5 font-mono text-sm tabular-nums text-stone-900 dark:text-stone-100"
           />
         </div>
 
-        <div className="sm:col-span-2">
+        <div className="col-span-1 sm:col-span-2">
           <label
             htmlFor={`rating-${entry.dramaId}`}
             className="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1"
@@ -210,7 +210,7 @@ function WatchlistRow({
             id={`rating-${entry.dramaId}`}
             value={userRating}
             onChange={(e) => setUserRating(Number(e.target.value))}
-            className="w-full h-10 sm:h-9 rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F4] dark:bg-[#111214] px-2.5 font-mono text-sm tabular-nums text-stone-900 dark:text-stone-100"
+            className="w-full h-11 sm:h-9 rounded-xl sm:rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F4] dark:bg-[#111214] px-2.5 font-mono text-sm tabular-nums text-stone-900 dark:text-stone-100"
           >
             <option value={0}>Unrated</option>
             {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => (
@@ -221,7 +221,7 @@ function WatchlistRow({
           </select>
         </div>
 
-        <div className="sm:col-span-4 flex items-center justify-end gap-3">
+        <div className="col-span-2 sm:col-span-4 flex items-center justify-end gap-3">
           {savedToast && (
             <span role="status" className="text-xs font-medium text-[#1D3A72] dark:text-[#8AB0F4]">
               {savedToast}
@@ -229,7 +229,7 @@ function WatchlistRow({
           )}
           <button
             type="submit"
-            className="h-10 sm:h-9 px-4 text-xs font-medium text-white bg-[#1D3A72] hover:bg-[#162D59] dark:bg-[#8AB0F4] dark:text-[#0E131D] rounded-md transition-colors whitespace-nowrap"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-0 sm:h-9 px-4 text-xs font-medium text-white bg-[#1D3A72] hover:bg-[#162D59] dark:bg-[#8AB0F4] dark:text-[#0E131D] rounded-xl sm:rounded-md transition-colors whitespace-nowrap"
           >
             Save progress
           </button>
@@ -595,16 +595,16 @@ export function WatchlistView({
           data-testid="watchlist-backup-bar"
           className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200/80 dark:border-stone-800 pt-3.5"
         >
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="w-full sm:w-auto grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2">
             <button
               type="button"
               data-testid="export-watchlist-json-btn"
               onClick={handleExportJson}
               disabled={entries.length === 0}
-              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:border-[#1D3A72] hover:text-[#1D3A72] dark:hover:border-[#8AB0F4] dark:hover:text-[#8AB0F4] transition-colors disabled:opacity-45 whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-xl sm:rounded-md border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:border-[#1D3A72] hover:text-[#1D3A72] dark:hover:border-[#8AB0F4] dark:hover:text-[#8AB0F4] transition-colors disabled:opacity-45 whitespace-nowrap"
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Export JSON</span>
+              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>JSON</span>
             </button>
 
             <button
@@ -612,10 +612,10 @@ export function WatchlistView({
               data-testid="export-watchlist-csv-btn"
               onClick={handleExportCsv}
               disabled={entries.length === 0}
-              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:border-[#1D3A72] hover:text-[#1D3A72] dark:hover:border-[#8AB0F4] dark:hover:text-[#8AB0F4] transition-colors disabled:opacity-45 whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-xl sm:rounded-md border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:border-[#1D3A72] hover:text-[#1D3A72] dark:hover:border-[#8AB0F4] dark:hover:text-[#8AB0F4] transition-colors disabled:opacity-45 whitespace-nowrap"
             >
-              <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Export CSV</span>
+              <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>CSV</span>
             </button>
 
             <input
@@ -631,10 +631,10 @@ export function WatchlistView({
               type="button"
               data-testid="import-watchlist-btn"
               onClick={() => fileInputRef.current?.click()}
-              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[#7C5620]/50 dark:border-[#D4A96A]/50 text-[#7C5620] dark:text-[#D4A96A] hover:bg-[#7C5620] hover:text-white dark:hover:bg-[#D4A96A] dark:hover:text-[#111214] transition-colors whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-xl sm:rounded-md border border-[#7C5620]/50 dark:border-[#D4A96A]/50 text-[#7C5620] dark:text-[#D4A96A] hover:bg-[#7C5620] hover:text-white dark:hover:bg-[#D4A96A] dark:hover:text-[#111214] transition-colors whitespace-nowrap"
             >
-              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Import backup</span>
+              <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Import</span>
             </button>
           </div>
 
@@ -653,11 +653,11 @@ export function WatchlistView({
       </div>
 
       {entries.length > 0 && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
           <div
             role="group"
             aria-label="Filter watchlist shelf"
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible"
           >
             {STATUS_TABS.map((tab) => {
               const active = statusFilter === tab.id;
@@ -671,7 +671,7 @@ export function WatchlistView({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`min-h-[40px] sm:min-h-0 px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[44px] sm:min-h-0 px-3.5 py-2 text-xs font-medium rounded-xl sm:rounded-md transition-colors whitespace-nowrap shrink-0 ${
                     active
                       ? "bg-[#1D3A72] text-white dark:bg-[#8AB0F4] dark:text-[#0E131D]"
                       : "text-stone-700 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800"
@@ -684,20 +684,20 @@ export function WatchlistView({
             })}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex w-full sm:w-auto items-center gap-2">
             <input
               type="search"
               aria-label="Filter saved watchlist"
               value={shelfQuery}
               onChange={(e) => setShelfQuery(e.target.value)}
               placeholder="Filter shelf..."
-              className="h-9 w-36 sm:w-44 rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] px-2.5 text-xs text-stone-900 dark:text-stone-100 placeholder:text-stone-400"
+              className="flex-1 min-w-0 sm:w-44 h-11 sm:h-9 rounded-xl sm:rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] px-2.5 text-xs text-stone-900 dark:text-stone-100 placeholder:text-stone-400"
             />
             <select
               aria-label="Sort watchlist"
               value={sortMode}
               onChange={(e) => setSortMode(e.target.value)}
-              className="h-9 rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] px-2.5 text-xs text-stone-900 dark:text-stone-100"
+              className="flex-1 min-w-0 sm:flex-none h-11 sm:h-9 rounded-xl sm:rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] px-2.5 text-xs text-stone-900 dark:text-stone-100"
             >
               <option value="recent">Recently updated</option>
               <option value="rating">Highest rated</option>

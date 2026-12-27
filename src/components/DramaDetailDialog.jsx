@@ -207,7 +207,7 @@ export function DramaDetailDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="drama-dialog-title"
-        className="relative sm:my-auto w-full max-w-3xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-md border border-stone-200 dark:border-stone-800 bg-[#F9F8F4] dark:bg-[#141619] text-stone-900 dark:text-stone-100 shadow-2xl"
+        className="relative sm:my-auto w-full max-w-3xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-md border border-stone-200 dark:border-stone-800 bg-[#F9F8F4] dark:bg-[#141619] text-stone-900 dark:text-stone-100 shadow-2xl"
       >
         {/* Mobile sheet drag-handle cue */}
         <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-[#F9F8F4] dark:bg-[#141619]">
@@ -297,12 +297,12 @@ export function DramaDetailDialog({
           </div>
 
           {/* Primary Actions */}
-          <div className="mt-5 flex flex-wrap items-center gap-2.5 pb-6 border-b border-stone-200 dark:border-stone-800">
+          <div className="mt-5 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 pb-6 border-b border-stone-200 dark:border-stone-800">
             <button
               type="button"
               aria-pressed={isSaved}
               onClick={() => onToggleWatchlist(drama)}
-              className={`min-h-[44px] sm:min-h-0 inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl sm:rounded-md transition-colors whitespace-nowrap ${
                 isSaved
                   ? "border border-[#1D3A72] text-[#1D3A72] dark:border-[#8AB0F4] dark:text-[#8AB0F4] bg-[#1D3A72]/5 dark:bg-[#8AB0F4]/10"
                   : "bg-[#1D3A72] text-white hover:bg-[#162D59] dark:bg-[#8AB0F4] dark:text-[#0E131D]"
@@ -327,7 +327,7 @@ export function DramaDetailDialog({
                 data-testid="dialog-compare-btn"
                 aria-pressed={isCompared}
                 onClick={() => onToggleCompare(drama)}
-                className={`min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium rounded-md border transition-colors whitespace-nowrap ${
+                className={`min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium rounded-xl sm:rounded-md border transition-colors whitespace-nowrap ${
                   isCompared
                     ? "border-[#7C5620] bg-[#7C5620] text-white dark:border-[#D4A96A] dark:bg-[#D4A96A] dark:text-[#111214]"
                     : "border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] text-stone-800 dark:text-stone-200 hover:border-[#7C5620] hover:text-[#7C5620] dark:hover:border-[#D4A96A] dark:hover:text-[#D4A96A]"
@@ -342,7 +342,7 @@ export function DramaDetailDialog({
               type="button"
               data-testid="share-drama-btn"
               onClick={handleShare}
-              className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] text-stone-800 dark:text-stone-200 hover:border-[#1D3A72] hover:text-[#1D3A72] dark:hover:border-[#8AB0F4] dark:hover:text-[#8AB0F4] transition-colors whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium rounded-xl sm:rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] text-stone-800 dark:text-stone-200 hover:border-[#1D3A72] hover:text-[#1D3A72] dark:hover:border-[#8AB0F4] dark:hover:text-[#8AB0F4] transition-colors whitespace-nowrap"
             >
               {copied ? (
                 <>
@@ -361,13 +361,13 @@ export function DramaDetailDialog({
               type="button"
               data-testid="download-share-card-btn"
               onClick={handleDownloadCard}
-              className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] text-stone-800 dark:text-stone-200 hover:border-[#1D3A72] hover:text-[#1D3A72] dark:hover:border-[#8AB0F4] dark:hover:text-[#8AB0F4] transition-colors whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium rounded-xl sm:rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] text-stone-800 dark:text-stone-200 hover:border-[#1D3A72] hover:text-[#1D3A72] dark:hover:border-[#8AB0F4] dark:hover:text-[#8AB0F4] transition-colors whitespace-nowrap"
             >
               <ImageDown className="h-4 w-4" aria-hidden="true" />
               <span>Save card PNG</span>
             </button>
 
-            <div className="w-full pt-1 text-xs text-stone-600 dark:text-stone-400">
+            <div className="col-span-2 sm:w-full pt-1 text-xs text-stone-600 dark:text-stone-400">
               <span className="font-mono font-medium tabular-nums text-stone-900 dark:text-stone-100">
                 {drama.rating.toFixed(1)} / 10
               </span>
@@ -404,7 +404,7 @@ export function DramaDetailDialog({
                   data-testid="dialog-quick-ep-btn"
                   disabled={watchlistEntry.episodesWatched >= watchlistEntry.episodes}
                   onClick={handleQuickEp}
-                  className="inline-flex h-8 items-center gap-1 rounded-md border border-[#1D3A72]/40 dark:border-[#8AB0F4]/40 px-2.5 text-xs font-medium text-[#1D3A72] dark:text-[#8AB0F4] hover:bg-[#1D3A72] hover:text-white dark:hover:bg-[#8AB0F4] dark:hover:text-[#0E131D] transition-colors disabled:opacity-45 whitespace-nowrap"
+                  className="min-h-[44px] sm:min-h-[32px] inline-flex items-center gap-1 rounded-xl sm:rounded-md border border-[#1D3A72]/40 dark:border-[#8AB0F4]/40 px-3 text-xs font-medium text-[#1D3A72] dark:text-[#8AB0F4] hover:bg-[#1D3A72] hover:text-white dark:hover:bg-[#8AB0F4] dark:hover:text-[#0E131D] transition-colors disabled:opacity-45 whitespace-nowrap"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>1 ep</span>
@@ -437,7 +437,7 @@ export function DramaDetailDialog({
                       }
                       onUpdateWatchlistEntry(watchlistEntry.dramaId, patch);
                     }}
-                    className="w-full h-9 rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F4] dark:bg-[#111214] px-2.5 text-xs text-stone-900 dark:text-stone-100"
+                    className="w-full h-11 sm:h-9 rounded-xl sm:rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F4] dark:bg-[#111214] px-2.5 text-xs text-stone-900 dark:text-stone-100"
                   >
                     <option value="plan">Plan to watch</option>
                     <option value="watching">Watching</option>
@@ -461,7 +461,7 @@ export function DramaDetailDialog({
                         userRating: Number(e.target.value)
                       })
                     }
-                    className="w-full h-9 rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F4] dark:bg-[#111214] px-2.5 font-mono text-xs tabular-nums text-stone-900 dark:text-stone-100"
+                    className="w-full h-11 sm:h-9 rounded-xl sm:rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F4] dark:bg-[#111214] px-2.5 font-mono text-xs tabular-nums text-stone-900 dark:text-stone-100"
                   >
                     <option value={0}>Unrated</option>
                     {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => (
@@ -546,7 +546,7 @@ export function DramaDetailDialog({
                         key={mood.id}
                         type="button"
                         onClick={() => onSelectMood(mood.id)}
-                        className="px-2.5 py-1 text-xs font-medium rounded-md border border-[#7C5620]/40 bg-[#7C5620]/5 text-[#7C5620] hover:bg-[#7C5620] hover:text-white dark:border-[#D4A96A]/40 dark:bg-[#D4A96A]/10 dark:text-[#D4A96A] dark:hover:bg-[#D4A96A] dark:hover:text-[#111214] transition-colors"
+                        className="min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs font-medium rounded-xl sm:rounded-md border border-[#7C5620]/40 bg-[#7C5620]/5 text-[#7C5620] hover:bg-[#7C5620] hover:text-white dark:border-[#D4A96A]/40 dark:bg-[#D4A96A]/10 dark:text-[#D4A96A] dark:hover:bg-[#D4A96A] dark:hover:text-[#111214] transition-colors"
                       >
                         {mood.label}
                       </button>

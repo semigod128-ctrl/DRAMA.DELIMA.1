@@ -130,7 +130,7 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center bg-black/55 backdrop-blur-[2px] px-3 pt-[10vh] sm:px-6"
+      className="fixed inset-0 z-[70] flex items-end sm:items-start justify-center bg-black/55 backdrop-blur-[2px] p-0 sm:px-6 sm:pt-[10vh]"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -141,8 +141,11 @@ export function CommandPalette({
         aria-label="Quick jump search palette"
         data-testid="command-palette"
         onKeyDown={handleKeyDown}
-        className="flex w-full max-w-2xl max-h-[76vh] flex-col overflow-hidden rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F4] dark:bg-[#141619] text-stone-900 dark:text-stone-100 shadow-2xl"
+        className="flex w-full max-w-2xl max-h-[86vh] sm:max-h-[76vh] flex-col overflow-hidden rounded-t-3xl sm:rounded-md border border-stone-300 dark:border-stone-700 bg-[#F9F8F4] dark:bg-[#141619] text-stone-900 dark:text-stone-100 shadow-2xl"
       >
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+          <span className="h-1 w-10 rounded-full bg-stone-300 dark:bg-stone-700" aria-hidden="true" />
+        </div>
         <div className="flex items-center gap-3 border-b border-stone-200 dark:border-stone-800 px-4 py-3 sm:px-5">
           <Search className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
           <input
@@ -159,7 +162,7 @@ export function CommandPalette({
             type="button"
             onClick={onClose}
             aria-label="Close search palette"
-            className="inline-flex h-8 w-8 items-center justify-center rounded text-stone-500 hover:bg-stone-200/70 dark:hover:bg-stone-800 dark:text-stone-400"
+            className="inline-flex h-11 w-11 sm:h-8 sm:w-8 items-center justify-center rounded-xl sm:rounded text-stone-500 hover:bg-stone-200/70 dark:hover:bg-stone-800 dark:text-stone-400 shrink-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -191,7 +194,7 @@ export function CommandPalette({
                             data-palette-index={currentIdx}
                             onMouseEnter={() => setActiveIndex(currentIdx)}
                             onClick={() => executeItem(item)}
-                            className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors ${
+                            className={`flex w-full min-h-[52px] sm:min-h-0 items-center gap-3 rounded-xl sm:rounded-md px-3 py-2.5 text-left transition-colors ${
                               selected
                                 ? "bg-[#1D3A72]/10 text-[#1D3A72] dark:bg-[#8AB0F4]/15 dark:text-[#8AB0F4]"
                                 : "text-stone-800 dark:text-stone-200 hover:bg-stone-200/50 dark:hover:bg-stone-800/60"
@@ -222,8 +225,8 @@ export function CommandPalette({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 dark:border-stone-800 bg-[#F4F2EC] dark:bg-[#111214] px-4 py-2 text-[11px] font-mono text-stone-500 dark:text-stone-400">
-          <span>↑↓ Navigate · Enter Select · Esc Close</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 dark:border-stone-800 bg-[#F4F2EC] dark:bg-[#111214] px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-[11px] font-mono text-stone-500 dark:text-stone-400">
+          <span className="hidden sm:inline">↑↓ Navigate · Enter Select · Esc Close</span>
           <span>{dramas.length} indexed titles</span>
         </div>
       </div>

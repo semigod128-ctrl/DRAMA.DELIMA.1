@@ -2,7 +2,7 @@ import { Moon, ShieldCheck, Sun } from "lucide-react";
 import { PWAInstallButton } from "./PWAInstallButton";
 function Footer({ theme, onToggleTheme, onOpenMaintenance }) {
   return <footer className="mt-auto border-t border-stone-200 dark:border-stone-800 bg-[#F4F2EC] dark:bg-[#141619]">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 py-6 text-xs text-stone-600 dark:text-stone-400">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 pt-6 pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:py-6 text-xs text-stone-600 dark:text-stone-400">
         <p>
           <span className="font-serif font-semibold text-stone-900 dark:text-stone-200">
             DRAMA.DELIMA
