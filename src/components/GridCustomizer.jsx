@@ -5,6 +5,7 @@ import {
   LayoutGrid,
   List,
   RotateCcw,
+  Shuffle,
   SlidersHorizontal,
   Square,
   X
@@ -34,7 +35,8 @@ function GridCustomizer({
   visibleCount,
   totalCount,
   onUpdate,
-  onReset
+  onReset,
+  onPickRandom
 }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const closeBtnRef = useRef(null);
@@ -105,7 +107,25 @@ function GridCustomizer({
           Showing {visibleCount} of {totalCount} dramas
         </p>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {onPickRandom && (
+            <button
+              type="button"
+              data-testid="pick-for-me-btn"
+              disabled={visibleCount === 0}
+              onClick={onPickRandom}
+              title={
+                visibleCount > 0
+                  ? `Pick a random drama from ${visibleCount} matching titles`
+                  : "No matching dramas to pick from"
+              }
+              className="inline-flex min-h-[40px] sm:min-h-0 sm:h-9 items-center gap-1.5 rounded-md border border-[#7C5620]/50 dark:border-[#D4A96A]/50 bg-[#7C5620]/5 dark:bg-[#D4A96A]/10 px-3 text-xs font-medium text-[#7C5620] dark:text-[#D4A96A] hover:bg-[#7C5620] hover:text-white dark:hover:bg-[#D4A96A] dark:hover:text-[#111214] transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 active:scale-[0.98]"
+            >
+              <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Pick for me</span>
+            </button>
+          )}
+
           {
     /* Mobile Quick Column + List Switcher */
   }

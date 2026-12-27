@@ -2,7 +2,7 @@ import firebaseRulesPlugin from '@firebase/eslint-plugin-security-rules';
 
 export default [
   {
-    ignores: ['dist/**/*', 'node_modules/**/*', '.playwright-cli/**/*'],
+    ignores: ['dist/**/*', 'dev-dist/**/*', 'node_modules/**/*', '.playwright-cli/**/*'],
   },
   {
     files: ['src/**/*.{js,jsx}', 'vite.config.js', 'firestore.rules.test.js'],
@@ -30,6 +30,10 @@ export default [
         HTMLTextAreaElement: 'readonly',
         HTMLSelectElement: 'readonly',
         HTMLElement: 'readonly',
+        Blob: 'readonly',
+        FileReader: 'readonly',
+        IntersectionObserver: 'readonly',
+        CustomEvent: 'readonly',
       },
     },
     rules: {

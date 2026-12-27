@@ -1,18 +1,68 @@
-import { Bookmark, BookmarkCheck } from "lucide-react";
+import { Bookmark, BookmarkCheck, CheckCircle2, Clock3, Eye, PauseCircle, Scale } from "lucide-react";
 import { formatDubSummary } from "../utils/catalog";
 import { getPosterAspectClass } from "../utils/gridPreferences";
 import { formatBroadcastDaysAndTime } from "../utils/schedule";
+import { formatWatchStatusLabel } from "../utils/watchlistBackup";
 import { DramaArtwork } from "./DramaArtwork";
+
+function renderStatusIcon(status) {
+  switch (status) {
+    case "watching":
+      return <Eye className="h-3 w-3 shrink-0" aria-hidden="true" />;
+    case "completed":
+      return <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />;
+    case "dropped":
+      return <PauseCircle className="h-3 w-3 shrink-0" aria-hidden="true" />;
+    case "plan":
+    default:
+      return <Clock3 className="h-3 w-3 shrink-0" aria-hidden="true" />;
+  }
+}
+
+function getStatusTextClass(status) {
+  switch (status) {
+    case "watching":
+      return "text-[#1D3A72] dark:text-[#8AB0F4]";
+    case "completed":
+      return "text-emerald-800 dark:text-emerald-400";
+    case "dropped":
+      return "text-stone-500 dark:text-stone-400";
+    case "plan":
+    default:
+      return "text-[#7C5620] dark:text-[#D4A96A]";
+  }
+}
+
+function formatCompactCardStatus(entry) {
+  if (!entry) return "";
+  const label = formatWatchStatusLabel(entry.watchStatus);
+  if (entry.watchStatus === "watching" && entry.episodes > 0) {
+    return `${label} · ${entry.episodesWatched}/${entry.episodes} eps`;
+  }
+  if (entry.watchStatus === "completed") {
+    return entry.userRating > 0 ? `${label} · ${entry.userRating}/10` : label;
+  }
+  if (entry.episodesWatched > 0 && entry.episodes > 0) {
+    return `${label} · ${entry.episodesWatched}/${entry.episodes}`;
+  }
+  return label;
+}
+
 function DramaCard({
   drama,
   isSaved,
+  isCompared = false,
+  watchlistEntry,
   gridPrefs,
   onOpenDetail,
-  onToggleWatchlist
+  onToggleWatchlist,
+  onToggleCompare
 }) {
   const isCompact = gridPrefs.density === "compact";
   const isPhonePosterWall = gridPrefs.layout === "grid" && gridPrefs.mobileColumns === 3;
   const isPhoneTwoCol = gridPrefs.layout === "grid" && gridPrefs.mobileColumns === 2;
+  const statusSummary = formatCompactCardStatus(watchlistEntry);
+
   if (gridPrefs.layout === "list") {
     return <article
       data-testid="drama-card"
@@ -49,6 +99,16 @@ function DramaCard({
                 {drama.title}
               </button>
             </h3>
+
+            {watchlistEntry && (
+              <p
+                data-testid={`card-watch-status-${drama.id}`}
+                className={`mt-1 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tabular-nums ${getStatusTextClass(watchlistEntry.watchStatus)}`}
+              >
+                {renderStatusIcon(watchlistEntry.watchStatus)}
+                <span>{statusSummary}</span>
+              </p>
+            )}
 
             {gridPrefs.showSynopsis && <p
       className={`mt-1 text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-stone-400 ${isCompact ? "line-clamp-1 sm:line-clamp-2" : "line-clamp-2"}`}
@@ -88,6 +148,16 @@ function DramaCard({
     >
                 Read review
               </button>
+              {onToggleCompare && <button
+      type="button"
+      aria-pressed={isCompared}
+      aria-label={isCompared ? `Remove ${drama.title} from comparison` : `Compare ${drama.title}`}
+      title={isCompared ? "Remove from compare" : "Compare drama"}
+      onClick={() => onToggleCompare(drama)}
+      className={`inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-md transition-colors active:scale-95 ${isCompared ? "text-[#7C5620] bg-[#7C5620]/10 dark:text-[#D4A96A] dark:bg-[#D4A96A]/15" : "text-stone-400 hover:text-stone-900 hover:bg-stone-100 dark:text-stone-500 dark:hover:text-stone-100 dark:hover:bg-stone-800"}`}
+    >
+                <Scale className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>}
               <button
       type="button"
       aria-pressed={isSaved}
@@ -162,6 +232,18 @@ function DramaCard({
           </button>
         </h3>
 
+        {watchlistEntry && (
+          <p
+            data-testid={`card-watch-status-${drama.id}`}
+            className={`mt-1 inline-flex items-center gap-1 font-mono font-medium tabular-nums truncate ${
+              isPhonePosterWall ? "text-[10px] sm:text-[11px]" : "text-[11px]"
+            } ${getStatusTextClass(watchlistEntry.watchStatus)}`}
+          >
+            {renderStatusIcon(watchlistEntry.watchStatus)}
+            <span className="truncate">{statusSummary}</span>
+          </p>
+        )}
+
         {gridPrefs.showSynopsis && !isPhonePosterWall && <p
     className={`mt-1.5 sm:mt-2 leading-relaxed text-stone-600 dark:text-stone-400 ${isPhoneTwoCol ? "hidden sm:block text-sm line-clamp-2" : isCompact ? "text-xs sm:text-sm line-clamp-2" : "text-sm line-clamp-3"}`}
   >
@@ -200,6 +282,16 @@ function DramaCard({
   >
                 Read review
               </button>
+              {onToggleCompare && !isPhonePosterWall && <button
+      type="button"
+      aria-pressed={isCompared}
+      aria-label={isCompared ? `Remove ${drama.title} from comparison` : `Compare ${drama.title}`}
+      title={isCompared ? "Remove from compare" : "Compare drama"}
+      onClick={() => onToggleCompare(drama)}
+      className={`inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-md transition-colors active:scale-95 ${isCompared ? "text-[#7C5620] bg-[#7C5620]/10 dark:text-[#D4A96A] dark:bg-[#D4A96A]/15" : "text-stone-400 hover:text-stone-900 hover:bg-stone-100 dark:text-stone-500 dark:hover:text-stone-100 dark:hover:bg-stone-800"}`}
+    >
+                <Scale className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>}
               <button
     type="button"
     aria-pressed={isSaved}

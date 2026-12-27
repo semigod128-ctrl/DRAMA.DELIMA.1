@@ -10,6 +10,9 @@ import {
   getUniqueGenres,
   normalizeWatchlistEntry
 } from "./utils/catalog";
+import { countByMood } from "./utils/moods";
+import { pickRandomDrama } from "./utils/recommendations";
+import { mergeWatchlistEntries } from "./utils/watchlistBackup";
 import {
   autoHealBrowserStorage,
   resetBrokenPosterRegistry,
@@ -52,6 +55,11 @@ import { DailyFeedView } from "./components/DailyFeedView";
 import { WatchlistView } from "./components/WatchlistView";
 import { DramaDetailDialog } from "./components/DramaDetailDialog";
 import { MaintenanceDialog } from "./components/MaintenanceDialog";
+import { OfflineIndicator } from "./components/OfflineIndicator";
+import { CommandPalette } from "./components/CommandPalette";
+import { CuratedShelf } from "./components/CuratedShelf";
+import { CompareTray } from "./components/CompareTray";
+import { CompareDialog } from "./components/CompareDialog";
 import { Footer } from "./components/Footer";
 const WATCHLIST_STORAGE_KEY = "dramadelima-watchlist-v1";
 const THEME_STORAGE_KEY = "dramadelima-theme";
@@ -61,6 +69,7 @@ const DEFAULT_FILTERS = {
   country: "All",
   dub: "All",
   genre: "All",
+  mood: "All",
   era: "All",
   ratingRange: "All",
   sort: "editorial"
@@ -135,6 +144,9 @@ function App() {
     () => initialRoute.dramaId ? dramasById.get(initialRoute.dramaId) ?? null : null
   );
   const [maintenanceOpen, setMaintenanceOpen] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [compareIds, setCompareIds] = useState([]);
+  const [compareDialogOpen, setCompareDialogOpen] = useState(false);
   const [theme, setTheme] = useState(readInitialTheme);
   const themeRef = useRef(theme);
   themeRef.current = theme;
@@ -192,6 +204,11 @@ function App() {
       setShowBackToTop(window.scrollY > 560);
     };
     const onKeyDown = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandPaletteOpen((prev) => !prev);
+        return;
+      }
       if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey && !(document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement || document.activeElement instanceof HTMLSelectElement || document.activeElement instanceof HTMLElement && document.activeElement.isContentEditable)) {
         event.preventDefault();
         setActiveTab("discover");
@@ -319,6 +336,17 @@ function App() {
     }),
     [allDramas, filters]
   );
+  const dramasForMoodCounts = useMemo(
+    () => filterAndSortDramas(allDramas, {
+      ...filters,
+      mood: "All"
+    }),
+    [allDramas, filters]
+  );
+  const moodCounts = useMemo(
+    () => countByMood(dramasForMoodCounts),
+    [dramasForMoodCounts]
+  );
   const filteredDramas = useMemo(
     () => filterAndSortDramas(allDramas, filters),
     [allDramas, filters]
@@ -331,6 +359,16 @@ function App() {
     () => new Set(watchlist.map((entry) => entry.dramaId)),
     [watchlist]
   );
+  const watchlistById = useMemo(
+    () => new Map(watchlist.map((entry) => [entry.dramaId, entry])),
+    [watchlist]
+  );
+  const comparedIdSet = useMemo(() => new Set(compareIds), [compareIds]);
+  const comparedDramas = useMemo(
+    () => compareIds.map((id) => dramasById.get(id)).filter(Boolean),
+    [compareIds, dramasById]
+  );
+  const lastRandomPickRef = useRef(null);
   const handleToggleTheme = useCallback(() => {
     setTheme((prev) => {
       const next = prev === "dark" ? "light" : "dark";
@@ -460,6 +498,27 @@ function App() {
     },
     [user]
   );
+  const handleImportWatchlistEntries = useCallback(
+    (importedEntries) => {
+      let summary = { addedCount: 0, updatedCount: 0 };
+      setWatchlist((prev) => {
+        const res = mergeWatchlistEntries(prev, importedEntries);
+        summary = { addedCount: res.addedCount, updatedCount: res.updatedCount };
+        if (user) {
+          for (const item of res.changedEntries) {
+            void saveCloudWatchlistItem(item).catch(() => {
+              setNotice("Some restored entries could not sync to cloud yet.");
+            });
+          }
+        } else {
+          writeLocalWatchlist(res.merged);
+        }
+        return res.merged;
+      });
+      return summary;
+    },
+    [user]
+  );
   const handleRunMaintenanceScan = useCallback(async () => {
     const { report, healedWatchlist } = await runSecurityAndHealthScan({
       dramas: allDramas,
@@ -521,7 +580,107 @@ function App() {
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
-  return <div className="min-h-screen flex flex-col pb-14 sm:pb-0 bg-[#F9F8F4] text-[#181715] dark:bg-[#111214] dark:text-[#EAE8E3]">
+  const handleSelectMoodFromDialog = useCallback((moodId) => {
+    setSelectedDrama(null);
+    setActiveTab("discover");
+    setFilters((prev) => ({ ...prev, mood: moodId }));
+    const nextHash = buildHashRoute("discover");
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, "", nextHash);
+    }
+    window.setTimeout(() => {
+      const el = document.getElementById("catalog-mood-bar") || document.getElementById("catalog");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, 60);
+  }, []);
+  const handleSelectCreditFromDialog = useCallback((creditName) => {
+    setSelectedDrama(null);
+    setActiveTab("discover");
+    setFilters((prev) => ({
+      ...DEFAULT_FILTERS,
+      sort: prev.sort,
+      query: creditName
+    }));
+    const nextHash = buildHashRoute("discover");
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, "", nextHash);
+    }
+    showToast(`Filtered archive by "${creditName}"`);
+    window.setTimeout(() => {
+      const el = document.getElementById("catalog-search") || document.getElementById("catalog");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, 60);
+  }, [showToast]);
+  const handlePickRandomDrama = useCallback(() => {
+    const picked = pickRandomDrama(filteredDramas, lastRandomPickRef.current);
+    if (!picked) return;
+    lastRandomPickRef.current = picked.id;
+    handleOpenDrama(picked);
+    showToast(`Picked from ${filteredDramas.length} matching titles: ${picked.title}`);
+  }, [filteredDramas, handleOpenDrama, showToast]);
+  const handleToggleCompare = useCallback((drama) => {
+    setCompareIds((prev) => {
+      if (prev.includes(drama.id)) {
+        const next = prev.filter((id) => id !== drama.id);
+        if (next.length < 2) setCompareDialogOpen(false);
+        return next;
+      }
+      if (prev.length >= 3) {
+        showToast("Compare up to 3 dramas at a time — remove one first");
+        return prev;
+      }
+      const next = [...prev, drama.id];
+      showToast(
+        next.length === 1
+          ? `Added "${drama.title}" — pick 1 more to compare`
+          : `Added "${drama.title}" to comparison (${next.length}/3)`
+      );
+      return next;
+    });
+  }, [showToast]);
+  const handleSelectCollection = useCallback((collection) => {
+    setSelectedDrama(null);
+    setActiveTab("discover");
+    setFilters({ ...DEFAULT_FILTERS, ...collection.filterPatch });
+    const nextHash = buildHashRoute("discover");
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, "", nextHash);
+    }
+    showToast(`Viewing "${collection.title}"`);
+    window.setTimeout(() => {
+      const el = document.getElementById("catalog");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  }, [showToast]);
+  const handleSelectEraFromTimeline = useCallback((era) => {
+    setActiveTab("discover");
+    setFilters((prev) => ({ ...prev, era }));
+    if (era !== "All") {
+      window.setTimeout(() => {
+        const el = document.getElementById("catalog");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
+  }, []);
+  const handleQuickIncrementContinueWatching = useCallback((entry) => {
+    const nextEps = Math.min(entry.episodes, (Number(entry.episodesWatched) || 0) + 1);
+    const nextStatus = nextEps >= entry.episodes ? "completed" : "watching";
+    handleUpdateWatchlistEntry(entry.dramaId, {
+      episodesWatched: nextEps,
+      watchStatus: nextStatus
+    });
+    showToast(
+      nextEps >= entry.episodes
+        ? `Marked "${entry.title}" completed`
+        : `Logged episode ${nextEps}/${entry.episodes} of "${entry.title}"`
+    );
+  }, [handleUpdateWatchlistEntry, showToast]);
+  const showCompareTray = comparedDramas.length > 0 && activeTab !== "watchlist" && !selectedDrama && !compareDialogOpen && !commandPaletteOpen;
+  return <div className={`min-h-screen flex flex-col bg-[#F9F8F4] text-[#181715] dark:bg-[#111214] dark:text-[#EAE8E3] ${showCompareTray ? "pb-28 sm:pb-24" : "pb-14 sm:pb-0"}`}>
       <a
     href="#main-content"
     className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-md focus:bg-[#1D3A72] focus:text-white focus:text-sm"
@@ -565,6 +724,19 @@ function App() {
     onOpenDetail={handleOpenDrama}
     isSaved={savedIds.has(dailyPick.id)}
     onToggleWatchlist={handleToggleWatchlist}
+    onOpenCommandPalette={() => setCommandPaletteOpen(true)}
+    onSelectCredit={handleSelectCreditFromDialog}
+  />
+
+            <CuratedShelf
+    dramas={allDramas}
+    watchlist={watchlist}
+    dramasById={dramasById}
+    activeEra={filters.era}
+    onSelectCollection={handleSelectCollection}
+    onSelectEra={handleSelectEraFromTimeline}
+    onOpenDetail={handleOpenDrama}
+    onQuickIncrementEpisode={handleQuickIncrementContinueWatching}
   />
 
             <CountryGenreSection
@@ -594,17 +766,22 @@ function App() {
     webLibraryCount={allDramas.length - DRAMAS.length}
     existingDramaKeys={existingDramaKeys}
     regionCounts={regionCounts}
+    moodCounts={moodCounts}
     genres={genres}
     filters={filters}
     gridPrefs={gridPrefs}
     savedIds={savedIds}
+    comparedIds={comparedIdSet}
     onUpdateFilters={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
     onResetFilters={() => setFilters(DEFAULT_FILTERS)}
     onUpdateGridPrefs={(patch) => setGridPrefs((prev) => ({ ...prev, ...patch }))}
     onResetGridPrefs={() => setGridPrefs({ ...DEFAULT_GRID_PREFERENCES })}
     onOpenDetail={handleOpenDrama}
     onToggleWatchlist={handleToggleWatchlist}
+    onToggleCompare={handleToggleCompare}
+    onOpenCommandPalette={() => setCommandPaletteOpen(true)}
     onAddWebDramas={handleAddWebDramas}
+    onPickRandom={handlePickRandomDrama}
   />
           </>}
 
@@ -620,15 +797,21 @@ function App() {
 
         {activeTab === "watchlist" && <WatchlistView
     entries={watchlist}
+    allDramas={allDramas}
     dramasById={dramasById}
+    savedIds={savedIds}
+    theme={theme}
     user={user}
     authBusy={authBusy}
     onSignIn={handleSignIn}
     onSignOut={handleSignOut}
     onOpenDetail={handleOpenDrama}
+    onToggleWatchlist={handleToggleWatchlist}
     onUpdateEntry={handleUpdateWatchlistEntry}
     onRemoveEntry={handleRemoveWatchlistEntry}
+    onImportEntries={handleImportWatchlistEntries}
     onBrowseCatalog={() => handleSelectTab("discover")}
+    onFeedback={showToast}
   />}
       </main>
 
@@ -644,22 +827,73 @@ function App() {
     onSelectTab={handleSelectTab}
   />
 
-      {showBackToTop && !selectedDrama && <button
+      <OfflineIndicator />
+
+      {showBackToTop && !selectedDrama && !compareDialogOpen && !commandPaletteOpen && <button
     type="button"
     data-testid="back-to-top-btn"
     aria-label="Scroll back to top"
     onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-    className="fixed right-4 bottom-20 sm:bottom-6 sm:right-6 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 dark:border-stone-700 bg-white/95 dark:bg-[#181A1E]/95 text-stone-800 dark:text-stone-100 shadow-lg backdrop-blur-sm hover:border-[#1D3A72] hover:text-[#1D3A72] dark:hover:border-[#8AB0F4] dark:hover:text-[#8AB0F4] transition-all active:scale-95"
+    className={`fixed right-4 bottom-20 sm:bottom-6 sm:right-6 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 dark:border-stone-700 bg-white/95 dark:bg-[#181A1E]/95 text-stone-800 dark:text-stone-100 shadow-lg backdrop-blur-sm hover:border-[#1D3A72] hover:text-[#1D3A72] dark:hover:border-[#8AB0F4] dark:hover:text-[#8AB0F4] transition-all active:scale-95 ${showCompareTray ? "max-sm:hidden" : ""}`}
   >
           <ArrowUp className="h-4 w-4" aria-hidden="true" />
         </button>}
 
+      {showCompareTray && <CompareTray
+    dramas={comparedDramas}
+    onRemove={(id) => setCompareIds((prev) => prev.filter((item) => item !== id))}
+    onClear={() => {
+      setCompareIds([]);
+      setCompareDialogOpen(false);
+    }}
+    onOpenCompare={() => setCompareDialogOpen(true)}
+  />}
+
+      <CompareDialog
+    open={compareDialogOpen}
+    dramas={comparedDramas}
+    savedIds={savedIds}
+    onClose={() => setCompareDialogOpen(false)}
+    onRemove={(id) => setCompareIds((prev) => {
+      const next = prev.filter((item) => item !== id);
+      if (next.length < 2) setCompareDialogOpen(false);
+      return next;
+    })}
+    onOpenDrama={handleOpenDrama}
+    onToggleWatchlist={handleToggleWatchlist}
+  />
+
+      <CommandPalette
+    open={commandPaletteOpen}
+    dramas={allDramas}
+    watchlistCount={watchlist.length}
+    theme={theme}
+    onClose={() => setCommandPaletteOpen(false)}
+    onOpenDrama={handleOpenDrama}
+    onSelectCredit={handleSelectCreditFromDialog}
+    onSelectMood={handleSelectMoodFromDialog}
+    onSelectCollection={handleSelectCollection}
+    onSelectTab={handleSelectTab}
+    onPickRandom={handlePickRandomDrama}
+    onToggleTheme={handleToggleTheme}
+  />
+
       <DramaDetailDialog
     drama={selectedDrama}
+    allDramas={allDramas}
+    browseList={filteredDramas}
     isSaved={selectedDrama ? savedIds.has(selectedDrama.id) : false}
+    isCompared={selectedDrama ? comparedIdSet.has(selectedDrama.id) : false}
+    theme={theme}
+    watchlistEntry={selectedDrama ? watchlistById.get(selectedDrama.id) : null}
     onClose={handleCloseDrama}
     onToggleWatchlist={handleToggleWatchlist}
+    onUpdateWatchlistEntry={handleUpdateWatchlistEntry}
+    onToggleCompare={handleToggleCompare}
     onShareFeedback={showToast}
+    onSelectMood={handleSelectMoodFromDialog}
+    onSelectCredit={handleSelectCreditFromDialog}
+    onOpenDrama={handleOpenDrama}
   />
 
       <MaintenanceDialog

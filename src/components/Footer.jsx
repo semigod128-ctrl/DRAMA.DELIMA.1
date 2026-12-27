@@ -1,4 +1,5 @@
 import { Moon, ShieldCheck, Sun } from "lucide-react";
+import { PWAInstallButton } from "./PWAInstallButton";
 function Footer({ theme, onToggleTheme, onOpenMaintenance }) {
   return <footer className="mt-auto border-t border-stone-200 dark:border-stone-800 bg-[#F4F2EC] dark:bg-[#141619]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 py-6 text-xs text-stone-600 dark:text-stone-400">
@@ -10,6 +11,8 @@ function Footer({ theme, onToggleTheme, onOpenMaintenance }) {
         </p>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <PWAInstallButton />
+
           <button
     type="button"
     data-testid="open-maintenance-btn"

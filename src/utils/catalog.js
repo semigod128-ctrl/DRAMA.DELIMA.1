@@ -1,3 +1,4 @@
+import { dramaMatchesMood, getDramaMoods, getMoodDefinition } from "./moods.js";
 const MS_PER_DAY = 864e5;
 const VALID_SWATCH_PATTERN = /^#[0-9a-fA-F]{6}$/;
 const VALID_WATCH_STATUSES = ["plan", "watching", "completed", "dropped"];
@@ -125,6 +126,9 @@ function filterAndSortDramas(dramas, filters) {
     if (filters.genre !== "All" && !drama.genres.includes(filters.genre)) {
       return false;
     }
+    if (filters.mood && filters.mood !== "All" && !dramaMatchesMood(drama, filters.mood)) {
+      return false;
+    }
     if (!matchesEraFilter(drama.year, filters.era)) {
       return false;
     }
@@ -132,6 +136,9 @@ function filterAndSortDramas(dramas, filters) {
       return false;
     }
     if (normalizedQuery.length > 0) {
+      const moodLabels = getDramaMoods(drama)
+        .map((id) => getMoodDefinition(id)?.label || "")
+        .filter(Boolean);
       const searchable = normalizeSearchText(
         [
           drama.title,
@@ -146,6 +153,7 @@ function filterAndSortDramas(dramas, filters) {
           drama.dubDetails,
           ...drama.leadCast,
           ...drama.genres,
+          ...moodLabels,
           ...drama.dubs,
           ...drama.streamingOn
         ].join(" ")

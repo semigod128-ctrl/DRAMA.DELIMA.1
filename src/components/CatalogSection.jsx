@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { DownloadCloud, Globe, Loader2, Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { DownloadCloud, Globe, Loader2, Search, Shuffle, SlidersHorizontal, X } from "lucide-react";
 import { getGridContainerClasses } from "../utils/gridPreferences";
 import { DramaCard } from "./DramaCard";
 import { GridCustomizer } from "./GridCustomizer";
@@ -9,6 +9,7 @@ import {
   searchWebDramas,
   WEB_ARCHIVE_PAGE_BATCHES
 } from "../utils/webArchive";
+import { getMoodDefinition, MOOD_DEFINITIONS } from "../utils/moods";
 const REGIONS = ["All", "Pakistani", "Turkish", "Middle Eastern"];
 const DUB_OPTIONS = [
   { value: "All", label: "All audio & dubs" },
@@ -41,27 +42,69 @@ function CatalogSection({
   webLibraryCount,
   existingDramaKeys,
   regionCounts,
+  moodCounts,
   genres,
   filters,
   gridPrefs,
   savedIds,
+  comparedIds,
   onUpdateFilters,
   onResetFilters,
   onUpdateGridPrefs,
   onResetGridPrefs,
   onOpenDetail,
   onToggleWatchlist,
-  onAddWebDramas
+  onToggleCompare,
+  onOpenCommandPalette,
+  onAddWebDramas,
+  onPickRandom
 }) {
   const [webBusy, setWebBusy] = useState(false);
   const [syncBusy, setSyncBusy] = useState(false);
   const [archiveBatchIndex, setArchiveBatchIndex] = useState(0);
   const [webStatus, setWebStatus] = useState("");
   const [webError, setWebError] = useState("");
+  const [showMobileQuickBar, setShowMobileQuickBar] = useState(false);
+  const filterSentinelRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const updateQuickBar = () => {
+      const el = filterSentinelRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      setShowMobileQuickBar(rect.top < 52);
+    };
+    updateQuickBar();
+    window.addEventListener("scroll", updateQuickBar, { passive: true });
+    window.addEventListener("resize", updateQuickBar, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateQuickBar);
+      window.removeEventListener("resize", updateQuickBar);
+    };
+  }, []);
+
+  const watchlistById = useMemo(
+    () => new Map((watchlist || []).map((entry) => [entry.dramaId, entry])),
+    [watchlist]
+  );
+
   const activeEra = filters.era ?? "All";
+  const activeMood = filters.mood ?? "All";
+  const activeMoodMeta = activeMood !== "All" ? getMoodDefinition(activeMood) : null;
   const hasMoreArchiveBatches = archiveBatchIndex < WEB_ARCHIVE_PAGE_BATCHES.length;
   const nextBatchLabel = hasMoreArchiveBatches ? WEB_ARCHIVE_PAGE_BATCHES[archiveBatchIndex].label : "All archive eras loaded";
-  const hasActiveFilter = filters.query.trim().length > 0 || filters.region !== "All" || filters.country !== "All" || filters.dub !== "All" || filters.genre !== "All" || activeEra !== "All" || filters.ratingRange !== "All" || filters.sort !== "editorial";
+  const activeFilterCount = [
+    filters.region !== "All",
+    filters.country !== "All",
+    filters.dub !== "All",
+    filters.genre !== "All",
+    activeMood !== "All",
+    activeEra !== "All",
+    filters.ratingRange !== "All",
+    filters.sort !== "editorial"
+  ].filter(Boolean).length;
+  const hasActiveFilter = filters.query.trim().length > 0 || activeFilterCount > 0;
   const handleWebSearch = async () => {
     const q = filters.query.trim() || (filters.region !== "All" ? filters.region : "Istanbul");
     setWebBusy(true);
@@ -207,6 +250,16 @@ function CatalogSection({
     autoComplete="off"
     className="w-full h-11 sm:h-10 rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] pl-9 pr-9 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-500"
   />
+              {filters.query.length === 0 && onOpenCommandPalette && <button
+    type="button"
+    data-testid="catalog-cmdk-trigger"
+    onClick={onOpenCommandPalette}
+    title="Open quick jump palette (⌘K / Ctrl+K)"
+    aria-label="Open quick jump palette"
+    className="hidden sm:inline-flex absolute right-2 top-1/2 -translate-y-1/2 items-center rounded border border-stone-200 dark:border-stone-700 bg-[#F9F8F4] dark:bg-[#111214] px-1.5 py-0.5 font-mono text-[10px] text-stone-500 dark:text-stone-400 hover:border-[#1D3A72] hover:text-[#1D3A72] dark:hover:border-[#8AB0F4] dark:hover:text-[#8AB0F4] transition-colors"
+  >
+                  ⌘K
+                </button>}
               {filters.query.length > 0 && <button
     type="button"
     aria-label="Clear search query"
@@ -316,7 +369,7 @@ function CatalogSection({
             <span>Country: {filters.country}</span>
             <X className="h-3 w-3" aria-hidden="true" />
           </button>}
-        <span className="text-xs font-medium text-stone-500 dark:text-stone-400 mr-1 shrink-0">
+        <span className="text-xs font-medium text-stone-500 dark:text-stone-400 sm:w-11 shrink-0">
           Genre:
         </span>
         {["All", ...genres].map((genre) => {
@@ -331,15 +384,160 @@ function CatalogSection({
               {genre === "All" ? "All Genres" : genre}
             </button>;
   })}
-
-        {hasActiveFilter && <button
-    type="button"
-    onClick={onResetFilters}
-    className="ml-auto min-h-[40px] sm:min-h-0 px-2 text-xs font-medium text-[#1D3A72] dark:text-[#8AB0F4] hover:underline whitespace-nowrap shrink-0"
-  >
-            Reset all
-          </button>}
       </div>
+
+      {
+    /* Mood-Based Recommendation Filter Tags Bar */
+  }
+      <div
+    id="catalog-mood-bar"
+    data-testid="mood-filter-bar"
+    className="mt-3 border-t border-stone-200/80 dark:border-stone-800/80 pt-3"
+  >
+        <div
+      className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+      role="group"
+      aria-label="Filter by mood"
+    >
+          <span className="text-xs font-medium text-stone-500 dark:text-stone-400 sm:w-11 shrink-0">
+            Mood:
+          </span>
+          <button
+        type="button"
+        aria-pressed={activeMood === "All"}
+        onClick={() => onUpdateFilters({ mood: "All" })}
+        className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors duration-150 whitespace-nowrap shrink-0 ${activeMood === "All" ? "border-[#7C5620] bg-[#7C5620]/10 text-[#7C5620] dark:border-[#D4A96A] dark:bg-[#D4A96A]/15 dark:text-[#D4A96A]" : "border-stone-200 dark:border-stone-800 bg-white dark:bg-[#181A1E] text-stone-600 dark:text-stone-300 hover:border-stone-300 dark:hover:border-stone-700"}`}
+      >
+            <span>All Moods</span>
+            {moodCounts && <span
+          className={`ml-1.5 font-mono text-[11px] tabular-nums ${activeMood === "All" ? "text-[#7C5620]/80 dark:text-[#D4A96A]/80" : "text-stone-400 dark:text-stone-500"}`}
+        >
+                {moodCounts.All}
+              </span>}
+          </button>
+          {MOOD_DEFINITIONS.map((mood) => {
+      const active = activeMood === mood.id;
+      const count = moodCounts ? moodCounts[mood.id] ?? 0 : null;
+      return <button
+        key={mood.id}
+        type="button"
+        data-testid={`mood-tag-${mood.id}`}
+        aria-pressed={active}
+        onClick={() => onUpdateFilters({ mood: active ? "All" : mood.id })}
+        className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors duration-150 whitespace-nowrap shrink-0 ${active ? "border-[#7C5620] bg-[#7C5620] text-white dark:border-[#D4A96A] dark:bg-[#D4A96A] dark:text-[#111214]" : count === 0 ? "border-stone-200/70 dark:border-stone-800/70 bg-transparent text-stone-400 dark:text-stone-500 hover:border-stone-300 dark:hover:border-stone-700" : "border-stone-200 dark:border-stone-800 bg-white dark:bg-[#181A1E] text-stone-700 dark:text-stone-300 hover:border-[#7C5620]/60 hover:text-[#7C5620] dark:hover:border-[#D4A96A]/60 dark:hover:text-[#D4A96A]"}`}
+      >
+                <span>{mood.label}</span>
+                {count !== null && <span
+          className={`ml-1.5 font-mono text-[11px] tabular-nums ${active ? "text-white/80 dark:text-[#111214]/80" : "text-stone-400 dark:text-stone-500"}`}
+        >
+                    {count}
+                  </span>}
+              </button>;
+    })}
+        </div>
+
+        {(activeMoodMeta || hasActiveFilter) && <div
+      data-testid={activeMoodMeta ? "active-mood-caption" : "active-filter-actions"}
+      className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400"
+    >
+            {activeMoodMeta ? <p className="italic font-serif text-[13px]">
+                <span className="not-italic font-sans font-medium text-[#7C5620] dark:text-[#D4A96A]">
+                  {activeMoodMeta.label}:
+                </span>{" "}
+                {activeMoodMeta.description}
+              </p> : <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                Active filters applied
+              </span>}
+            <div className="ml-auto flex items-center gap-3">
+              {activeMoodMeta && <button
+          type="button"
+          onClick={() => onUpdateFilters({ mood: "All" })}
+          className="inline-flex items-center gap-1 font-medium text-[#7C5620] dark:text-[#D4A96A] hover:underline whitespace-nowrap"
+        >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                  <span>Clear mood</span>
+                </button>}
+              {hasActiveFilter && <button
+          type="button"
+          onClick={onResetFilters}
+          className="font-medium text-[#1D3A72] dark:text-[#8AB0F4] hover:underline whitespace-nowrap"
+        >
+                  Reset all
+                </button>}
+            </div>
+          </div>}
+      </div>
+
+      <div ref={filterSentinelRef} className="h-px w-full" aria-hidden="true" />
+
+      {/* Mobile Compact Sticky Search & Quick-Filter Bar when scrolled past filters */}
+      {showMobileQuickBar && (
+        <div
+          data-testid="mobile-sticky-quick-bar"
+          className="sm:hidden fixed top-0 inset-x-0 z-40 h-[52px] border-b border-stone-200 dark:border-stone-800 bg-[#F9F8F4]/96 dark:bg-[#111214]/96 backdrop-blur-md px-3 flex items-center gap-2"
+        >
+          <div className="relative flex-1 min-w-0">
+            <Search
+              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              aria-label="Quick search catalog"
+              value={filters.query}
+              onChange={(e) => onUpdateFilters({ query: e.target.value })}
+              placeholder="Search titles, cast, moods..."
+              className="w-full h-9 rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] pl-8 pr-7 text-xs text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-500"
+            />
+            {filters.query.length > 0 && (
+              <button
+                type="button"
+                aria-label="Clear quick search"
+                onClick={() => onUpdateFilters({ query: "" })}
+                className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center rounded text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              const target =
+                document.getElementById("catalog-search") ||
+                document.getElementById("catalog");
+              if (target) {
+                target.scrollIntoView({ behavior: "smooth", block: "center" });
+              }
+            }}
+            aria-label="Jump to catalog filters"
+            className={`inline-flex h-9 items-center gap-1 rounded-md border px-2.5 text-xs font-medium whitespace-nowrap shrink-0 ${
+              activeFilterCount > 0
+                ? "border-[#1D3A72] bg-[#1D3A72]/10 text-[#1D3A72] dark:border-[#8AB0F4] dark:bg-[#8AB0F4]/15 dark:text-[#8AB0F4]"
+                : "border-stone-300 dark:border-stone-700 bg-white dark:bg-[#181A1E] text-stone-700 dark:text-stone-200"
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="font-mono text-[10px] tabular-nums">({activeFilterCount})</span>
+            )}
+          </button>
+
+          {onPickRandom && (
+            <button
+              type="button"
+              disabled={dramas.length === 0}
+              onClick={onPickRandom}
+              aria-label="Pick a random drama from active filters"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#7C5620]/50 dark:border-[#D4A96A]/50 bg-[#7C5620]/10 dark:bg-[#D4A96A]/15 text-[#7C5620] dark:text-[#D4A96A] disabled:opacity-45 shrink-0"
+            >
+              <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
 
       {
     /* Customizable Grid Controls & Live Result Count */
@@ -350,6 +548,7 @@ function CatalogSection({
     totalCount={totalCount}
     onUpdate={onUpdateGridPrefs}
     onReset={onResetGridPrefs}
+    onPickRandom={onPickRandom}
   />
 
       {
@@ -367,9 +566,12 @@ function CatalogSection({
     key={drama.id}
     drama={drama}
     isSaved={savedIds.has(drama.id)}
+    isCompared={comparedIds ? comparedIds.has(drama.id) : false}
+    watchlistEntry={watchlistById.get(drama.id)}
     gridPrefs={gridPrefs}
     onOpenDetail={onOpenDetail}
     onToggleWatchlist={onToggleWatchlist}
+    onToggleCompare={onToggleCompare}
   />)}
           </div>
 

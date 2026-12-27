@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Clock, Search } from "lucide-react";
 import { HERO_FEATURE_IMAGE } from "../data/dramas";
 import { formatDubSummary } from "../utils/catalog";
 import {
@@ -15,7 +15,9 @@ function DailyPickHero({
   onResetToday,
   onOpenDetail,
   isSaved,
-  onToggleWatchlist
+  onToggleWatchlist,
+  onOpenCommandPalette,
+  onSelectCredit
 }) {
   const [now, setNow] = useState(() => /* @__PURE__ */ new Date());
   useEffect(() => {
@@ -54,6 +56,17 @@ function DailyPickHero({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {onOpenCommandPalette && <button
+    type="button"
+    data-testid="hero-cmdk-trigger"
+    onClick={onOpenCommandPalette}
+    aria-label="Open quick jump search"
+    className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-md border border-stone-200 dark:border-stone-800 bg-white/80 dark:bg-[#181A1E]/80 px-2.5 text-xs text-stone-600 dark:text-stone-300 hover:border-[#1D3A72] hover:text-[#1D3A72] dark:hover:border-[#8AB0F4] dark:hover:text-[#8AB0F4] transition-colors whitespace-nowrap"
+  >
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Quick jump</span>
+              <span className="font-mono text-[10px] text-stone-400 dark:text-stone-500">⌘K</span>
+            </button>}
           {dayOffset !== 0 && <button
     type="button"
     onClick={onResetToday}
@@ -117,7 +130,14 @@ function DailyPickHero({
             </h1>
 
             <p className="mt-2 font-serif text-base italic text-stone-600 dark:text-stone-400">
-              {drama.originalTitle} — directed by {drama.director}
+              {drama.originalTitle} — directed by{" "}
+              {onSelectCredit ? <button
+    type="button"
+    onClick={() => onSelectCredit(drama.director)}
+    className="underline decoration-stone-300 dark:decoration-stone-600 underline-offset-2 hover:text-[#1D3A72] dark:hover:text-[#8AB0F4] transition-colors"
+  >
+                  {drama.director}
+                </button> : drama.director}
             </p>
 
             <p className="mt-4 sm:mt-5 text-[15px] leading-[1.7] text-stone-700 dark:text-stone-300">

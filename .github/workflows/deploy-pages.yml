@@ -17,6 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -32,6 +33,12 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Lint code and Firestore rules
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
 
       - name: Build static site for GitHub Pages
         run: npm run build

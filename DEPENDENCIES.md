@@ -35,6 +35,7 @@ This document lists all runtime, build, development, and external web dependenci
 | `@firebase/eslint-plugin-security-rules` | `^0.0.2` | Static security linter for `firestore.rules`. |
 | `tailwindcss` | `^4.3.3` | Tailwind CSS v4 core stylesheet engine (`@import "tailwindcss";` in `src/index.css`). |
 | `autoprefixer` | `^10.4.21` | CSS vendor-prefix utility retained in dev dependencies. |
+| `vite-plugin-pwa` | `^2.0.0` | Offline service worker, Workbox asset precaching, and Web App Manifest generator for Vite (`vite.config.js`). |
 
 ## External Services & Web Resources
 
